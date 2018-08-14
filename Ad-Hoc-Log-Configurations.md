@@ -1,8 +1,15 @@
 # Introduction
 This section concerns how to create special configurations of telemetry (such as sensor data, controller outputs, etc.) that are not covered by defined ROS messages. The Crazyflie records many variables, and the logging system of the crazyflie allows any subset of those variables (limited to 24 bytes) to be transmitted via the radio at regular intervals.
 
-# Creating Ad hoc Log Configurations
-To create an ad hoc log configuration, you must provide a name for the configuration, specify the log variables that the crazyflie will transmit, and provide the transmission period. Log configurations can be created by using either the CrazyflieClient object, or by using the AddLogConfig action server. Both ways require building a list of LogVariables.
+# Creating Ad Hoc Log Configurations
+To create an ad hoc log configuration, you must 
+
+- provide a name for the configuration 
+- specify the log variables that the crazyflie will transmit
+- provide the transmission period 
+- provide a callback method to receive the data
+
+Log configurations can be created by using either the CrazyflieClient object, or by using the AddLogConfig action server. Both ways require building a list of LogVariables.
 
 ## Log Variables
 LogVariable is a class in the crazyflie_client submodle. Its constructor takes two arguments:
@@ -25,22 +32,27 @@ The variable name must match the name of a variable in the Crazyflie log table o
 |'uint32_t'|4|32-bit unsigned integer              |
 
 
-
-Here is an example of creating a log variable;
-
-## Creating Log Configurations using CrazyflieClient
-Here is an example that creates a custom log configuration which consists of data from two log groups.
+## Option A) Using the CrazyflieClient
+Here is an example that creates a custom log configuration which consists of data from groups 'stabilizer' and 'kalman'.
 
 
 ```python
+# Necessary imports
 import rospy
 from rospy_crazyflie.crazyflie_client import CrazyflieClient
 from rospy_crazyflie.msgs import LogVariable
 
 rospy.init_node('example')
+client = CrazyflieClient('/crazyflie_server/crazyflie1')
 
-client = CrazyflieClient('crazyflie_name')
+# Define the callback function
+# @data dictionary associating variable names with values
+# @timestamp crazyflie system tick count at time the log was sent
+def log_callback(data, timestamp):
+    print("data: {}".format(data))
+    print("timestamp: {}".format(timestamp))
 
+# Creating the log config
 config_name = 'custom_log_config'
 config_vars = [
     LogVariable('stabilizer.roll', 'float'),
@@ -51,20 +63,21 @@ config_vars = [
     LogVariable('kalman.stateZ', 'float')
 ]
 period_in_ms = 100 # sends this log 10 times per second
-client.add_log_config(config_name, config_vars, period_in_ms)
+client.add_log_config(config_name, config_vars, period_in_ms, callback=log_callback)
 ```
 
-## Using the AddLogConfig Action Server
-You can add log configs directly through the server node by using ROS actionlib. Suppose that a server node is runnin with the name `/crazyflie_server`.
+## Option B) Using the AddLogConfig Action Server
+You can add log configs directly through the server node by using ROS actionlib. The log config will be published to a LogData topic at '<server namespace>/<config name>'. Note that LogData serializes the contents of the log configuration into a JSON string.
 
 ```python
+# Necessary imports
 import rospy
 import actionlib
 from rospy_crazyflie.msg import LogConfig, LogVariable, AddLogConfigAction, AddLogConfigGoal
 
 rospy.init_node('example')
 
-# Need a simple action client
+# Get a simple action client
 add_log_config_client = actionlib.SimpleActionClient(
     '/crazyflie_server/add_log_config', 
     AddLogConfigAction
