@@ -28,8 +28,6 @@ The variable name must match the name of a variable in the Crazyflie log table o
 
 Here is an example of creating a log variable;
 
-`var = LogVariable('stabilizer.roll', 'float')`
-
 ## Creating Log Configurations using CrazyflieClient
 Here is an example that creates a custom log configuration which consists of data from two log groups.
 
