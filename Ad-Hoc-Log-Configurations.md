@@ -67,7 +67,10 @@ from rospy_crazyflie.msg import LogConfig, LogVariable, AddLogConfigAction, AddL
 rospy.init_node('example')
 
 # Need a simple action client
-add_log_config_client = actionlib.SimpleActionClient('/crazyflie_server/add_log_config', AddLogConfigAction)
+add_log_config_client = actionlib.SimpleActionClient(
+    '/crazyflie_server/add_log_config', 
+    AddLogConfigAction
+)
 
 # Assemble the goal
 config_name = 'custom_log_config'
