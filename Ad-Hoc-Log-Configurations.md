@@ -67,7 +67,7 @@ client.add_log_config(config_name, config_vars, period_in_ms, callback=log_callb
 ```
 
 ## Option B) Using the AddLogConfig Action Server
-You can add log configs directly through the server node by using ROS actionlib. The log config will be published to a LogData topic at '\<server namespace\>/\<config name\>'. Note that LogData serializes the contents of the log configuration into a JSON string.
+You can add log configs directly through the server node by using ROS actionlib. The log data will be published to a LogData topic at `<server namespace>/<config name>`. Note that LogData contains a JSON serialization of the log contents.
 
 ```python
 # Necessary imports
