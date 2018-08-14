@@ -1,5 +1,5 @@
 # Introduction
-This section concerns how to create special configurations of telemetry (such as sensor data, controller outputs, etc.) that are not covered by defined ROS messages. The Crazyflie records many variables, and the logging system of the crazyflie allows any subset of those variables (limited to 24 bytes) to be transmitted via the radio at regular intervals.
+This section concerns how to create special configurations of telemetry (such as sensor data or controller and estimator state) that are not covered by defined ROS messages. The Crazyflie records many variables, and the logging system of the crazyflie allows any subset of those variables (limited to 24 bytes) to be transmitted via the radio at regular intervals.
 
 # Creating Ad Hoc Log Configurations
 To create an ad hoc log configuration, you must 
